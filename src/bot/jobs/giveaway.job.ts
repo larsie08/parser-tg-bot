@@ -6,6 +6,7 @@ import { GiveawayResolvedData, SteamService } from "../../integrations";
 import {
   Game,
   GameService,
+  Giveaway,
   GiveawayService,
   User,
   UserService,
@@ -44,7 +45,13 @@ export class GiveawayJob extends Command {
           const filteredResult =
             await this.filterRepetitiveGiveawayAndUsers(result);
 
-          await this.handleUpsertData(filteredResult);
+          const inactiveGiveaways =
+            await this.giveawayService.getEndedGiveaways([
+              ...filteredResult.games.map((result) => result.steamId),
+              ...filteredResult.additions.map((result) => result.steamId),
+            ]);
+
+          await this.handleUpsertData(filteredResult, inactiveGiveaways);
 
           await this.notifyUsersAboutGiveaway(filteredResult);
         } catch (error) {
@@ -136,6 +143,7 @@ export class GiveawayJob extends Command {
 
   private async handleUpsertData(
     result: GiveawayResponseData<{ users: User[] }>,
+    inactiveGiveaways: Giveaway[],
   ): Promise<void> {
     const upsert = async (items: GiveawayEntity[]): Promise<void> => {
       for (const item of items) {
@@ -153,6 +161,10 @@ export class GiveawayJob extends Command {
 
     await upsert(result.games);
     await upsert(result.additions);
+
+    for (const record of inactiveGiveaways) {
+      await this.giveawayService.deleteGiveawayRecord(record.id);
+    }
   }
 
   private async notifyUsersAboutGiveaway(
@@ -191,7 +203,7 @@ export class GiveawayJob extends Command {
       : entity.name;
 
     return [
-      "🎁 *Найдена бесплатная раздача!*",
+      `🎁 *Найдена бесплатная раздача ${isDlc && "дополнения"}!*`,
       "",
       isDlc ? `🎮 Игра: *${gameName ?? "Неизвестно"}*` : "",
       `🕹️ ${isDlc ? "Дополнение" : "Игра"}: *${entity.name}*`,

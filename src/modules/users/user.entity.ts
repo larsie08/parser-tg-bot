@@ -4,7 +4,6 @@ import {
   Entity,
   JoinTable,
   ManyToMany,
-  ManyToOne,
   OneToMany,
   OneToOne,
   PrimaryGeneratedColumn,
@@ -38,11 +37,8 @@ export class User {
   })
   games!: Game[];
 
-  @ManyToOne(
-    () => Giveaway,
-    (giveawayNotification) => giveawayNotification.alreadyNotifiedUsers,
-  )
-  giveawayNotification?: Giveaway;
+  @ManyToMany(() => Giveaway, (giveaway) => giveaway.alreadyNotifiedUsers)
+  notifiedGiveaways!: Giveaway[];
 
   @OneToOne(
     () => UserNewsSubscription,

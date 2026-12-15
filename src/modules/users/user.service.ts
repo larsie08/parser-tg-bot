@@ -10,7 +10,7 @@ export class UserService {
   async findAndDefineWhoDidntReceiveMessageAboutGiveaway(
     entity: Giveaway,
   ): Promise<User[] | Error> {
-    const didntReceiveMessageUsers: User[] = [];
+    const notReceiveMessageUsers: User[] = [];
 
     const users = await this.getAllUsersWhoSubscribeOnGiveaway();
 
@@ -22,15 +22,15 @@ export class UserService {
     const whoReceiveMessage = entity?.alreadyNotifiedUsers;
 
     for (const user of users) {
-      const hasMessage = whoReceiveMessage?.some((u) => u.id === user.id);
+      const receiveMessage = whoReceiveMessage?.some((u) => u.id === user.id);
 
-      if (!hasMessage) didntReceiveMessageUsers.push(user);
+      if (!receiveMessage) notReceiveMessageUsers.push(user);
     }
 
-    if (!didntReceiveMessageUsers.length)
+    if (!notReceiveMessageUsers.length)
       throw new Error("Все пользователи уже получили свои сообщения.");
 
-    return didntReceiveMessageUsers;
+    return notReceiveMessageUsers;
   }
 
   async getUserWithGames(userId: number): Promise<User | null> {

@@ -74,7 +74,10 @@ type SteamGenre = {
 
 type SteamCurrency = "RUB" | "USD" | "EUR";
 
-export type GiveawayResolvedData = { steamId: string; href: string };
+export type GiveawayResolvedData = {
+  steamId: string;
+  href: string;
+};
 
 export const headersResponse = {
   headers: {

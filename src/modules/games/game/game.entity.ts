@@ -46,11 +46,11 @@ export class Game {
   @OneToMany(() => Additions, (adddition) => adddition.game)
   additions!: Additions[];
 
-  @OneToOne(
+  @OneToMany(
     () => Giveaway,
     (giveawayAdditionGiveaway) => giveawayAdditionGiveaway.gameParent,
   )
-  giveawayAdditionGiveaway?: Giveaway;
+  giveawayAdditionGiveaway?: Giveaway[];
 
   @CreateDateColumn()
   createdAt!: Date;

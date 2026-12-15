@@ -3,8 +3,9 @@ import {
   CreateDateColumn,
   Entity,
   JoinColumn,
-  OneToMany,
-  OneToOne,
+  JoinTable,
+  ManyToMany,
+  ManyToOne,
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from "typeorm";
@@ -32,14 +33,27 @@ export class Giveaway {
   href!: string;
 
   @Column()
-  isStillBeingGiveaway!: boolean;
+  isOngoing!: boolean;
 
-  @OneToOne(() => Game, (game) => game.giveawayAdditionGiveaway)
+  @ManyToOne(() => Game, (game) => game.giveawayAdditionGiveaway, {
+    nullable: true,
+    onDelete: "CASCADE",
+  })
   @JoinColumn({ name: "game_id" })
   gameParent?: Game;
 
-  @OneToMany(() => User, (user) => user.giveawayNotification)
-  @JoinColumn({ name: "userId" })
+  @ManyToMany(() => User, (user) => user.notifiedGiveaways)
+  @JoinTable({
+    name: "giveaway_notified_users",
+    joinColumn: {
+      name: "giveawayId",
+      referencedColumnName: "id",
+    },
+    inverseJoinColumn: {
+      name: "userId",
+      referencedColumnName: "id",
+    },
+  })
   alreadyNotifiedUsers!: User[];
 
   @CreateDateColumn()
