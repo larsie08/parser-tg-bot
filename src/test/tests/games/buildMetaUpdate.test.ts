@@ -1,4 +1,4 @@
-import { describe, expect, it } from "@jest/globals";
+import { afterEach, beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { buildMetaUpdate } from "../../../modules";
 import { getUpcomingReleaseDateForTest } from "../../helpers/getUpcomingReleaseDate";
 import {
@@ -16,6 +16,13 @@ import {
 } from "../../_data";
 
 describe("buildMetaUpdate", () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date("2026-12-17T12:00:00Z"));
+  });
+
+  afterEach(async () => jest.useRealTimers());
+
   it("updates releaseDate", () => {
     expect(
       buildMetaUpdate(STEAMGAMEDATA_WITH_RELEASEDATE_CHANGES, BASE_META),
@@ -104,5 +111,28 @@ describe("buildMetaUpdate", () => {
         META_WITH_PRICE,
       ),
     ).toMatchObject({ currency: "USD", price: 12.0, oldPrice: 360 });
+  });
+
+  it("normalizes missing and invalid numeric and string values", () => {
+    expect(
+      buildMetaUpdate(
+        {
+          ...BASE_STEAMGAMEDATA,
+          price: Number.NaN,
+          discount: "   ",
+          currency: undefined,
+        },
+        BASE_META,
+      ),
+    ).toEqual(BASE_EXPECTED_META_UPDATE_RESULT);
+  });
+
+  it("preserves old price when current price has not changed", () => {
+    expect(
+      buildMetaUpdate(
+        { ...BASE_STEAMGAMEDATA, price: 240 },
+        { ...BASE_META, price: 240, oldPrice: 300 },
+      ).oldPrice,
+    ).toBe(300);
   });
 });
