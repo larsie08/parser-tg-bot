@@ -203,7 +203,7 @@ export class GiveawayJob extends Command {
       : entity.name;
 
     return [
-      `🎁 *Найдена бесплатная раздача ${isDlc && "дополнения"}!*`,
+      `🎁 *Найдена бесплатная раздача${isDlc ? " дополнения" : ""}!*`,
       "",
       isDlc ? `🎮 Игра: *${gameName ?? "Неизвестно"}*` : "",
       `🕹️ ${isDlc ? "Дополнение" : "Игра"}: *${entity.name}*`,
